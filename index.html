@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>piano.tools</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ── Tokens ── */
+:root {
+  --bg:           #f0f1f7;
+  --surface:      #ffffff;
+  --surface2:     #e8eaf4;
+  --surface3:     #dde0f0;
+  --border:       rgba(0,0,0,0.09);
+  --border2:      rgba(0,0,0,0.16);
+  --text:         #141428;
+  --text2:        #4a4a68;
+  --text3:        #8080a8;
+  --a1:           #3300cc;
+  --a2:           #0047e1;
+  --a3:           #1565ff;
+  --a4:           #00b0e8;
+  --a5:           #00d8c0;
+  --a6:           #00f09a;
+  --accent:       #0047e1;
+  --accent-soft:  rgba(0,71,225,0.09);
+  --accent-text:  #003ac8;
+  --danger:       #c8002a;
+  --danger-bg:    rgba(200,0,42,0.10);
+  --mono:         'IBM Plex Mono', "SF Mono", monospace;
+  --sans:         'IBM Plex Sans', -apple-system, sans-serif;
+  --display:      'Outfit', 'IBM Plex Sans', sans-serif;
+  --top:          52px;
+  --r:            8px;
+  --rl:           12px;
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.09), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-glow:  0 0 20px rgba(0,71,225,0.17);
+  --ease:         cubic-bezier(0.4,0,0.2,1);
+}
+
+[data-theme="dark"] {
+  --bg:           #090912;
+  --surface:      #111120;
+  --surface2:     #18182a;
+  --surface3:     #20203a;
+  --border:       rgba(255,255,255,0.07);
+  --border2:      rgba(255,255,255,0.13);
+  --text:         #eeeeff;
+  --text2:        #9090c0;
+  --text3:        #505078;
+  --a1:           #9966ff;
+  --a2:           #5599ff;
+  --a3:           #66aaff;
+  --a4:           #00ccff;
+  --a5:           #00eecc;
+  --a6:           #00ff99;
+  --accent:       #5599ff;
+  --accent-soft:  rgba(85,153,255,0.13);
+  --accent-text:  #88ccff;
+  --danger:       #ff4569;
+  --danger-bg:    rgba(255,69,105,0.13);
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.40);
+  --shadow-md:    0 4px 16px rgba(0,0,0,0.55);
+  --shadow-glow:  0 0 24px rgba(85,153,255,0.22);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Top bar ── */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--top);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  z-index: 200;
+  padding: 0 24px;
+  box-shadow: var(--shadow-sm);
+}
+.topbar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--a1), var(--a3), var(--a5), var(--a6), var(--a3), var(--a1));
+  background-size: 300% 100%;
+  animation: gradientShift 6s linear infinite;
+  opacity: 0.6;
+}
+@keyframes gradientShift {
+  0%   { background-position: 0% 0; }
+  100% { background-position: 300% 0; }
+}
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 20px;
+  border-right: 1px solid var(--border);
+  margin-right: 12px;
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.topbar-logo:hover { opacity: 0.8; }
+.topbar-logo-icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--a1), var(--a3), var(--a5));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,71,225,0.3);
+}
+.topbar-logo-name {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.theme-btn {
+  width: 32px; height: 32px;
+  border-radius: var(--r);
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.theme-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--r);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--a3);
+  border-color: var(--a3);
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-1px);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border-color: var(--border2);
+}
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--text3);
+  background: var(--surface2);
+  transform: translateY(-1px);
+}
+.btn-block { width: 100%; justify-content: center; }
+
+/* ── Page ── */
+.page {
+  padding-top: var(--top);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Hero ── */
+.hero {
+  padding: 80px 24px 64px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 20px;
+  min-height: 1em;
+}
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1.05;
+  margin-bottom: 16px;
+  min-height: 1.05em;
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--text2);
+  font-weight: 300;
+  max-width: 480px;
+  line-height: 1.7;
+  margin-bottom: 36px;
+  min-height: 1.7em;
+}
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ── Section ── */
+.section {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin-bottom: 48px;
+}
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 28px;
+  line-height: 1.15;
+  min-height: 1.15em;
+}
+
+/* ── Tool cards ── */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--rl);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s, transform .2s var(--ease);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .tool-card {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity .22s;
+}
+.tool-card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.tool-card:hover::before { opacity: 1; }
+
+.tool-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tool-card-name {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.tool-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.badge-free {
+  background: rgba(0,238,204,0.1);
+  color: var(--a5);
+  border: 1px solid rgba(0,238,204,0.18);
+}
+.badge-invite {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid rgba(85,153,255,0.18);
+}
+[data-theme="light"] .badge-invite { color: var(--a2); }
+
+.tool-card-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+  font-weight: 300;
+  min-height: 2em;
+}
+.tool-feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tool-feature-list li {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1em;
+}
+.tool-feature-list li::before {
+  content: '';
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--a4);
+  flex-shrink: 0;
+}
+.tool-card-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ── Access ── */
+.access-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--rl);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .card {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.card-title {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.card-sub {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.6;
+  margin-bottom: 22px;
+  min-height: 1.6em;
+}
+
+/* ── Form ── */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 9px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .18s, box-shadow .18s;
+  appearance: none;
+}
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.form-input::placeholder { color: var(--text3); }
+textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.5; }
+.form-hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+}
+.form-divider::before,
+.form-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.form-divider span {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── Tab row ── */
+.tab-row {
+  display: flex;
+  gap: 3px;
+  background: var(--surface2);
+  border-radius: var(--r);
+  padding: 3px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 6px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  text-transform: uppercase;
+}
+.tab-btn.active { background: var(--surface3); color: var(--text); box-shadow: var(--shadow-sm); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Invite steps ── */
+.invite-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.invite-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.55;
+  min-height: 1.55em;
+}
+.step-num {
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* ── Modal ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(9,9,18,0.8);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s var(--ease);
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 32px;
+  width: 100%;
+  max-width: 380px;
+  transform: translateY(12px) scale(0.98);
+  transition: transform .2s var(--ease);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+}
+.modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.modal-title {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 18px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  line-height: 1;
+  transition: color .15s, background .15s;
+}
+.modal-close:hover { color: var(--text); background: var(--surface2); }
+
+/* ── Footer ── */
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 24px;
+}
+.footer-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.footer-copy { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.footer-links { list-style: none; display: flex; gap: 20px; }
+.footer-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-decoration: none;
+  transition: color .15s;
+}
+.footer-links a:hover { color: var(--text2); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .tools-grid  { grid-template-columns: 1fr; }
+  .access-grid { grid-template-columns: 1fr; }
+  .hero { padding: 48px 16px 40px; }
+  .section { padding: 0 16px 56px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══════════════════════════════════════════ -->
+<header class="topbar">
+  <a href="/" class="topbar-logo">
+    <div class="topbar-logo-icon">🎹</div>
+    <span class="topbar-logo-name">piano.tools</span>
+  </a>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="openModal('login')">Sign in</button>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme" id="theme-icon">☀</button>
+  </div>
+</header>
+
+<!-- ══ PAGE BODY ═════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow"><!-- eyebrow text --></p>
+    <h1 class="hero-title"><!-- headline --></h1>
+    <p class="hero-sub"><!-- subheading --></p>
+    <div class="hero-actions">
+      <a href="#tools" class="btn btn-primary"><!-- CTA label --></a>
+      <button class="btn btn-ghost" onclick="document.getElementById('access').scrollIntoView({behavior:'smooth'})"><!-- secondary CTA --></button>
+    </div>
+  </section>
+
+  <!-- ── Tools section ──────────────────────────────── -->
+  <div class="section" id="tools">
+    <hr class="section-divider">
+    <p class="section-label">// tools</p>
+    <h2 class="section-title"><!-- section heading --></h2>
+
+    <div class="tools-grid">
+
+      <!-- Tuning Trainer -->
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <span class="tool-card-name">Tuning Trainer</span>
+          <span class="tool-badge badge-free">Free</span>
+        </div>
+        <p class="tool-card-desc"><!-- description --></p>
+        <ul class="tool-feature-list">
+          <li><!-- feature --></li>
+          <li><!-- feature --></li>
+          <li><!-- feature --></li>
+        </ul>
+        <div class="tool-card-footer">
+          <a href="https://tuningtrainer.piano.tools" class="btn btn-primary">Open →</a>
+        </div>
+      </div>
+
+      <!-- PianoSuite -->
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <span class="tool-card-name">PianoSuite</span>
+          <span class="tool-badge badge-invite">Invite only</span>
+        </div>
+        <p class="tool-card-desc"><!-- description --></p>
+        <ul class="tool-feature-list">
+          <li><!-- feature --></li>
+          <li><!-- feature --></li>
+          <li><!-- feature --></li>
+          <li><!-- feature --></li>
+        </ul>
+        <div class="tool-card-footer">
+          <button class="btn btn-primary" onclick="openModal('login')">Sign in →</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('access').scrollIntoView({behavior:'smooth'})">Request access</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Access section ─────────────────────────────── -->
+  <div class="section" id="access">
+    <hr class="section-divider">
+    <p class="section-label">// access</p>
+    <h2 class="section-title"><!-- section heading --></h2>
+
+    <div class="access-grid">
+
+      <!-- Sign in card -->
+      <div class="card">
+        <div class="card-title">Sign in</div>
+        <p class="card-sub"><!-- description --></p>
+
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-password')">Password</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-magic')">Magic link</button>
+        </div>
+
+        <div id="tab-password" class="tab-panel active">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary btn-block">Sign in</button>
+        </div>
+
+        <div id="tab-magic" class="tab-panel">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" autocomplete="email">
+          </div>
+          <button class="btn btn-primary btn-block">Send magic link</button>
+        </div>
+
+        <p class="form-hint" style="margin-top:16px;"><!-- hint text --></p>
+      </div>
+
+      <!-- Request access card -->
+      <div class="card">
+        <div class="card-title">Request access</div>
+        <p class="card-sub"><!-- description --></p>
+
+        <ul class="invite-steps">
+          <li><span class="step-num">1</span><span><!-- step text --></span></li>
+          <li><span class="step-num">2</span><span><!-- step text --></span></li>
+          <li><span class="step-num">3</span><span><!-- step text --></span></li>
+        </ul>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><!-- textarea label --></label>
+          <textarea class="form-input" rows="3"></textarea>
+        </div>
+        <button class="btn btn-ghost btn-block">Submit request</button>
+
+        <div class="form-divider"><span>or</span></div>
+        <button class="btn btn-ghost btn-block" onclick="openModal('register')">Register with invite token</button>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ══ FOOTER ════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-copy">piano.tools</span>
+    <ul class="footer-links">
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#access">Access</a></li>
+      <li><a href="mailto:hello@piano.tools">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ══ MODAL — Sign in ═══════════════════════════════════ -->
+<div class="modal-backdrop" id="modal-login" onclick="closeModal('login')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title">Sign in</span>
+      <button class="modal-close" onclick="closeModal('login')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary btn-block">Sign in</button>
+    <div class="form-divider"><span>or</span></div>
+    <button class="btn btn-ghost btn-block">Send magic link</button>
+    <p class="form-hint" style="margin-top:14px;text-align:center;">
+      No account?
+      <a href="#" style="color:var(--accent-text);text-decoration:none;"
+         onclick="closeModal('login');openModal('register')">Register with invite →</a>
+    </p>
+  </div>
+</div>
+
+<!-- ══ MODAL — Register ══════════════════════════════════ -->
+<div class="modal-backdrop" id="modal-register" onclick="closeModal('register')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title">Create account</span>
+      <button class="modal-close" onclick="closeModal('register')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Invite token</label>
+      <input class="form-input" type="text" autocomplete="off" spellcheck="false"
+             style="letter-spacing:0.06em;" placeholder="pt-…">
+      <p class="form-hint"><!-- token hint --></p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" autocomplete="new-password">
+      <p class="form-hint"><!-- password requirements --></p>
+    </div>
+    <button class="btn btn-primary btn-block">Create account</button>
+    <p class="form-hint" style="margin-top:14px;text-align:center;">
+      Already have an account?
+      <a href="#" style="color:var(--accent-text);text-decoration:none;"
+         onclick="closeModal('register');openModal('login')">Sign in →</a>
+    </p>
+  </div>
+</div>
+
+<script>
+/* Theme */
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  html.dataset.theme = next;
+  document.getElementById('theme-icon').textContent = next === 'dark' ? '☀' : '☾';
+}
+
+/* Modal */
+function openModal(name) {
+  document.getElementById('modal-' + name).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(name) {
+  document.getElementById('modal-' + name).classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal('login'); closeModal('register'); }
+});
+
+/* Tabs */
+function switchTab(btn, targetId) {
+  const row = btn.parentElement;
+  row.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const container = row.closest('.card, .modal');
+  container.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  container.querySelector('#' + targetId).classList.add('active');
+}
+</script>
+</body>
+</html>
